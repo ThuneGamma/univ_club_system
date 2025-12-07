@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feng.dao.ClubMemberMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.feng.entity.ClubMember">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="club_id" property="clubId"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <resultMap id="ClubMemberWithUserMap" type="com.feng.entity.ClubMember">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="club_id" property="clubId"/>
+        <result column="status" property="status"/>
+        <result column="user_name" property="userName"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, club_id, status
+    </sql>
+
+    <!-- 根据社团ID查询成员申请 -->
+    <select id="findByClubId" resultMap="ClubMemberWithUserMap" parameterType="integer">
+        SELECT
+        uc.id, uc.user_id, uc.club_id, uc.status, u.name as user_name
+        FROM
+        user_club uc
+        LEFT JOIN
+        user u ON uc.user_id = u.id
+        WHERE
+        uc.club_id = #{clubId}
+        ORDER BY
+        uc.id DESC
+    </select>
+
+    <select id="findByUserId" resultMap="BaseResultMap" parameterType="integer">
+        SELECT
+        <include refid="Base_Column_List" />
+        FROM user_club
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+    </select>
+
+    <!-- 统计社团成员数量 -->
+    <select id="countByClubId" resultType="integer" parameterType="integer">
+        SELECT COUNT(*)
+        FROM user_club
+        WHERE club_id = #{clubId}
+        AND status = 1  <!-- 只统计已通过的成员 -->
+    </select>
+
+    <select id="selectByClubId" resultMap="BaseResultMap" parameterType="integer">
+        SELECT * FROM user_club
+        WHERE club_id = #{clubId}
+        ORDER BY id DESC
+    </select>
+
+</mapper>

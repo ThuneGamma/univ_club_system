@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.feng.dao.ActivityRegistrationMapper">
+    <resultMap id="BaseResultMap" type="com.feng.entity.ActivityRegistration">
+        <id column="id" property="id"/>
+        <result column="activity_id" property="activityId"/>
+        <result column="user_id" property="userId"/>
+        <result column="registration_time" property="registrationTime"/>
+        <result column="status" property="status"/>
+
+        <result column="user_name" property="userName"/>
+        <result column="user_gender" property="userGender"/>
+        <result column="user_institute" property="userInstitute"/>
+    </resultMap>
+
+    <select id="findByActivityId" resultMap="BaseResultMap">
+        SELECT * FROM activity_registration WHERE activity_id = #{activityId}
+    </select>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT * FROM activity_registration WHERE user_id = #{userId}
+    </select>
+
+    <select id="countByActivityId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM activity_registration WHERE activity_id = #{activityId}
+    </select>
+
+    <select id="findByActivityId" resultMap="BaseResultMap">
+        SELECT
+        ar.*,
+        u.name as user_name,
+        u.gender as user_gender,
+        u.institute as user_institute
+        FROM activity_registration ar
+        LEFT JOIN user u ON ar.user_id = u.id
+        WHERE ar.activity_id = #{activityId}
+    </select>
+</mapper>
